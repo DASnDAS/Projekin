@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asisten Humas RS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏥%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9f0f1; --surface:#ffffff; --surface2:#f4f8f8; --ink:#0d2b33; --muted:#567078; --line:#d2dfe2;
+  --brand:#006d77; --brand-d:#00545c; --brand-ink:#ffffff; --soft:#dcefef; --accent:#f0b429;
+  --warn-bg:#fff3d1; --warn-ink:#6e4500; --bad:#b42318; --bad-bg:#fde8e6; --ok:#1d7a4f; --ok-bg:#def3e7;
+  --r:10px; --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --head:"Sora","Source Sans 3",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1a1e; --surface:#12262b; --surface2:#17303640; --ink:#e4f0f1; --muted:#93afb5; --line:#26434a;
+  --brand:#4fc3cb; --brand-d:#7fd6dc; --brand-ink:#052a2e; --soft:#17383d; --warn-bg:#3b2d0a; --warn-ink:#f6d98a;
+  --bad:#ff8a80; --bad-bg:#3d1a17; --ok:#6fd6a2; --ok-bg:#143325;
+}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25}
+h2{font-size:1.35rem} h3{font-size:1.05rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+
+/* kerangka */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+.rail{background:var(--brand-d);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+@media (prefers-color-scheme:dark){.rail{background:#0a2327;color:#e4f0f1}}
+.brand{padding:0 8px}
+.brand b{font-family:var(--head);font-size:1.1rem;display:block}
+.brand span{font-size:.85rem;opacity:.8}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;border-left:4px solid transparent;color:inherit;font-weight:500}
+.nav button:hover{background:rgba(255,255,255,.1)}
+.nav button[aria-current=page]{background:rgba(255,255,255,.14);border-left-color:var(--accent);font-weight:700}
+.nav button:focus-visible{outline:3px solid var(--accent)}
+.status{margin-top:auto;font-size:.85rem;display:grid;gap:6px;padding:12px;border-radius:var(--r);background:rgba(0,0,0,.2)}
+.status div{display:flex;justify-content:space-between;gap:8px}
+main{padding:24px clamp(14px,3vw,36px) 48px;min-width:0}
+.page{max-width:1040px;margin:0 auto}
+.page>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stack{display:grid;gap:12px}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;padding:10px 10px 8px;gap:8px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:2px}
+  .nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;padding:8px 10px}
+  .nav button[aria-current=page]{border-bottom-color:var(--accent)}
+  .status{flex-direction:row;flex-wrap:wrap;margin-top:0;padding:8px 10px}
+  .brand span{display:none}
+}
+
+/* tombol dan formulir */
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.primary:hover{background:var(--brand-d)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:.875rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+input[type=text],input[type=number],input[type=password],input[type=search],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:400}
+textarea{resize:vertical;min-height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--brand-d)}
+.badge.off{background:var(--line);color:var(--muted)}
+.alert{padding:10px 14px;border-radius:var(--r);font-size:.92rem}
+.alert.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.alert.bad{background:var(--bad-bg);color:var(--bad)}
+.alert.ok{background:var(--ok-bg);color:var(--ok)}
+.spin{width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:putar .8s linear infinite;display:inline-block;vertical-align:-3px}
+@keyframes putar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+
+/* asisten */
+.modes{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.modes button{cursor:pointer;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:99px;white-space:nowrap;font-weight:600}
+.modes button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);box-shadow:0 3px 0 var(--accent)}
+.chat{display:grid;gap:14px;min-height:260px;margin:14px 0}
+.empty{text-align:left;padding:24px;border:1px dashed var(--line);border-radius:var(--r)}
+.empty .sg{display:grid;gap:8px;margin-top:12px}
+.empty .sg button{cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--surface);padding:10px 14px;border-radius:8px}
+.empty .sg button:hover{border-color:var(--brand);background:var(--soft)}
+.msg{max-width:100%}
+.msg.user{justify-self:end;background:var(--brand);color:var(--brand-ink);padding:10px 14px;border-radius:14px 14px 3px 14px;max-width:min(720px,92%);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.ai{background:var(--surface);border:1px solid var(--line);border-radius:3px 14px 14px 14px;padding:14px 16px;max-width:100%}
+.msg.err{background:var(--bad-bg);color:var(--bad);border-radius:var(--r);padding:12px 14px}
+.meta{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.meta .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.md{overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--head);margin:1.1em 0 .4em;font-size:1.05rem}
+.md h1{font-size:1.2rem}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:.8em 0}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--soft)}
+.md code{background:var(--surface2);padding:1px 5px;border-radius:4px}
+.md pre{background:var(--surface2);padding:10px;border-radius:8px;overflow-x:auto}
+.md blockquote{margin:.8em 0;padding-left:12px;border-left:4px solid var(--accent);color:var(--muted)}
+.composer{position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+.composer .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.composer textarea{border:0;min-height:56px;padding:4px;resize:none;background:transparent}
+.composer textarea:focus-visible{outline:0}
+.composer .box:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--soft)}
+
+/* pengetahuan */
+.meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.meter.y i{background:var(--accent)} .meter.r i{background:var(--bad)}
+.doc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}
+.doc h3{margin:0}
+.doc p{margin:4px 0 0;grid-column:1/-1;color:var(--muted);font-size:.9rem}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.85rem;cursor:pointer}
+.sw input{width:38px;height:22px;appearance:none;background:var(--line);border-radius:99px;position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked{background:var(--brand)} .sw input:checked::after{left:19px}
+
+/* tabel */
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--soft);font-weight:600;white-space:nowrap}
+.tbl input{padding:5px 7px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.tbl tr.klik{cursor:pointer} .tbl tr.klik:hover{background:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpis .card b{font-family:var(--head);font-size:1.4rem;display:block}
+.bar{display:grid;grid-template-columns:120px 1fr 34px;gap:8px;align-items:center;font-size:.9rem;margin:6px 0}
+.bar i{display:block;height:10px;background:var(--brand);border-radius:99px;min-width:2px}
+
+/* dialog */
+dialog.modal{border:0;border-radius:14px;padding:0;width:min(680px,94vw);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.modal::backdrop{background:rgba(5,25,30,.55)}
+.modal .mh{padding:16px 18px 0}.modal .mb{padding:12px 18px;overflow:auto;max-height:64vh;display:grid;gap:12px}
+.modal .mf{padding:12px 18px 16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+pre.prm{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);border:1px solid var(--line);padding:10px;border-radius:8px;font-size:.82rem;margin:0;max-height:32vh;overflow:auto}
+#toast{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:99;max-width:min(420px,92vw)}
+#toast div{padding:10px 14px;border-radius:8px;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast div.bad{background:var(--bad);color:#fff}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="rail">
+    <div class="brand"><b id="namaRs">Asisten Humas</b><span>Asisten Humas RS</span></div>
+    <nav class="nav" id="nav" aria-label="Menu utama"></nav>
+    <div class="status" id="status" aria-live="polite"></div>
+  </aside>
+  <main>
+    <section class="page" id="p-asisten"></section>
+    <section class="page hidden" id="p-pengetahuan"></section>
+    <section class="page hidden" id="p-mode"></section>
+    <section class="page hidden" id="p-kpi"></section>
+    <section class="page hidden" id="p-evaluasi"></section>
+    <section class="page hidden" id="p-pengaturan"></section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rp = (n) => "Rp" + Number(n).toLocaleString("id-ID", { maximumFractionDigits: 2 });
+const nf = (n) => Number(n || 0).toLocaleString("id-ID");
+const KATEGORI = ["Profil", "Strategi", "Brand", "Stakeholder", "SOP", "Krisis", "Etika", "Media", "Lainnya"];
+const BATAS = 150000;
+
+let sandi = sessionStorage.getItem("sandi") || "";
+const S = { modes: {}, mode: "tanya", chat: JSON.parse(sessionStorage.getItem("chat") || "{}"), docs: [], kpi: [], config: null, info: null, sibuk: false, dimuat: {} };
+const simpanChat = () => { try { sessionStorage.setItem("chat", JSON.stringify(S.chat)); } catch {} };
+
+/* ---------- komunikasi dengan server ---------- */
+async function api(fn, ...args) {
+  try {
+    const r = await fetch("/api/" + fn, { method: "POST", headers: { "content-type": "application/json", "x-app-password": sandi }, body: JSON.stringify({ args }) });
+    const j = await r.json().catch(() => ({ ok: false, kode: "GALAT_JARINGAN", error: "Respons server tidak valid (" + r.status + ")." }));
+    if (j.kode === "TIDAK_AUTENTIK") { await masuk(); return api(fn, ...args); }
+    return j;
+  } catch {
+    return { ok: false, kode: "GALAT_JARINGAN", error: "Tidak dapat terhubung ke server. Periksa koneksi internet." };
+  }
+}
+async function masuk() {
+  let pesan = "";
+  for (;;) {
+    const isi = document.createElement("div");
+    isi.innerHTML = `<p class="muted" style="margin:0">Aplikasi ini dilindungi kata sandi.</p>${pesan ? `<div class="alert bad">${esc(pesan)}</div>` : ""}<label>Kata sandi<input type="password" id="ks" autocomplete="current-password"></label>`;
+    const dlg = dialog({ judul: "Masuk ke aplikasi", isi, tombol: [{ id: "ok", label: "Masuk", kelas: "primary" }], tutupDenganEsc: false });
+    setTimeout(() => $("#ks", isi)?.focus(), 50);
+    isi.addEventListener("keydown", (e) => { if (e.key === "Enter") $(".btn.primary", isi.closest("dialog")).click(); });
+    await dlg;
+    sandi = $("#ks", isi).value;
+    const r = await fetch("/api/cekSandi", { method: "POST", headers: { "content-type": "application/json", "x-app-password": sandi }, body: "{}" }).then((x) => x.json()).catch(() => null);
+    if (r?.data?.valid) { sessionStorage.setItem("sandi", sandi); return; }
+    pesan = "Kata sandi salah. Coba lagi.";
+  }
+}
+
+/* ---------- komponen umum ---------- */
+function toast(teks, jenis) {
+  const d = document.createElement("div"); if (jenis) d.className = jenis; d.textContent = teks;
+  $("#toast").append(d); setTimeout(() => d.remove(), jenis === "bad" ? 7000 : 3500);
+}
+function dialog({ judul, isi, tombol = [{ id: "tutup", label: "Tutup" }], onKlik, lebar, tutupDenganEsc = true }) {
+  return new Promise((res) => {
+    const d = document.createElement("dialog"); d.className = "modal"; if (lebar) d.style.width = lebar;
+    d.innerHTML = `<div class="mh"><h3>${esc(judul)}</h3></div><div class="mb"></div><div class="mf"></div>`;
+    const mb = $(".mb", d); typeof isi === "string" ? (mb.innerHTML = isi) : mb.append(isi);
+    tombol.forEach((t) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn " + (t.kelas || ""); b.textContent = t.label;
+      b.onclick = async () => { if (onKlik) { b.disabled = true; const r = await onKlik(t.id, d); b.disabled = false; if (r === false) return; } d.close(t.id); };
+      $(".mf", d).append(b);
+    });
+    if (!tutupDenganEsc) d.addEventListener("cancel", (e) => e.preventDefault());
+    d.addEventListener("close", () => { d.remove(); res(d.returnValue || "batal"); });
+    document.body.append(d); d.showModal();
+  });
+}
+const konfirmasi = async (judul, teks, label = "Ya, lanjutkan") =>
+  (await dialog({ judul, isi: `<p style="margin:0">${esc(teks)}</p>`, tombol: [{ id: "batal", label: "Batal" }, { id: "ya", label, kelas: "danger" }] })) === "ya";
+function md(t) {
+  if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(t, { breaks: true, gfm: true }));
+  return `<pre style="white-space:pre-wrap">${esc(t)}</pre>`;
+}
+function unduh(nama, isi, tipe) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([isi], { type: tipe })); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const bacaBerkas = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsText(file, "utf-8"); });
+async function salin(t) { try { await navigator.clipboard.writeText(t); toast("Tersalin ke papan klip."); } catch { toast("Gagal menyalin. Salin manual dari teks jawaban.", "bad"); } }
+
+/* ---------- navigasi ---------- */
+const HALAMAN = [
+  ["asisten", "💬", "Asisten", () => renderAsisten()],
+  ["pengetahuan", "📚", "Pengetahuan", () => muatPengetahuan()],
+  ["mode", "🎛️", "Instruksi mode", () => muatMode()],
+  ["kpi", "📈", "Data KPI", () => muatKpi()],
+  ["evaluasi", "🧾", "Evaluasi", () => muatEvaluasi()],
+  ["pengaturan", "⚙️", "Pengaturan", () => muatPengaturan()],
+];
+function bukaHalaman(id, dariHash) {
+  HALAMAN.forEach(([k]) => $("#p-" + k).classList.toggle("hidden", k !== id));
+  $$("#nav button").forEach((b) => { if (b.dataset.id === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (!dariHash) history.replaceState(null, "", "#" + id);
+  HALAMAN.find((h) => h[0] === id)[3]();
+  scrollTo(0, 0);
+}
+function bangunNav() {
+  $("#nav").innerHTML = HALAMAN.map(([k, i, n]) => `<button data-id="${k}"><span aria-hidden="true">${i}</span>${n}</button>`).join("");
+  $("#nav").onclick = (e) => { const b = e.target.closest("button"); if (b) bukaHalaman(b.dataset.id); };
+}
+async function segarkanStatus(kuota) {
+  if (!kuota) { const r = await api("infoAplikasi"); if (!r.ok) return; S.info = r.data; kuota = r.data.kuota; $("#namaRs").textContent = r.data.namaRs; document.title = "Asisten Humas · " + r.data.namaRs; }
+  else if (S.info) S.info.kuota = kuota;
+  const sisa = Math.max(0, kuota.batas - kuota.terpakai);
+  $("#status").innerHTML = `<div><span>API key</span><b>${S.info?.apiKeyTerpasang ? "✅ terpasang" : "❌ belum diatur"}</b></div><div><span>Sisa kuota hari ini</span><b>${sisa}/${kuota.batas}</b></div><div><span>Model</span><b>${esc(S.info?.model || "")}</b></div>`;
+}
+
+/* ---------- halaman asisten ---------- */
+function renderAsisten() {
+  const el = $("#p-asisten");
+  if (!el.dataset.siap) {
+    el.dataset.siap = 1;
+    el.innerHTML = `
+      <header><h2>Asisten humas</h2></header>
+      <div class="alert warn" role="note"><b>Perhatian:</b> dilarang menulis identitas pasien (nama, NIK, No. RM, diagnosis). Semua draf publik wajib disetujui atasan sebelum terbit.</div>
+      <div class="modes" id="chips" role="group" aria-label="Pilih mode" style="margin-top:14px"></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="composer">
+        <div class="box">
+          <textarea id="in" rows="2" maxlength="8000" placeholder="Tulis pertanyaan atau permintaan. Enter untuk kirim, Shift+Enter untuk baris baru." aria-label="Pesan"></textarea>
+          <div class="row" style="justify-content:space-between">
+            <span class="small muted" id="cnt">0/8.000</span>
+            <span class="row"><button class="btn sm" id="bPrev" type="button">Lihat prompt</button><button class="btn sm" id="bBaru" type="button">Percakapan baru</button><button class="btn primary" id="bKirim" type="button">Kirim</button></span>
+          </div>
+        </div>
+      </div>`;
+    $("#in").addEventListener("input", () => { $("#cnt").textContent = nf($("#in").value.length) + "/8.000"; });
+    $("#in").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); kirim(); } });
+    $("#bKirim").onclick = () => kirim();
+    $("#bPrev").onclick = pratinjau;
+    $("#bBaru").onclick = async () => { if (!(S.chat[S.mode] || []).length || await konfirmasi("Mulai percakapan baru?", "Riwayat mode ini akan dihapus dari layar.", "Hapus riwayat")) { S.chat[S.mode] = []; simpanChat(); renderChat(); } };
+    $("#chips").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.mode = b.dataset.m; renderChips(); renderChat(); } };
+  }
+  (async () => {
+    if (!Object.keys(S.modes).length) { const r = await api("getModes"); if (!r.ok) return toast(r.error, "bad"); S.modes = r.data; }
+    renderChips(); renderChat();
+  })();
+}
+function renderChips() {
+  $("#chips").innerHTML = Object.values(S.modes).map((m) => `<button type="button" data-m="${m.mode}" aria-pressed="${m.mode === S.mode}">${m.ikon} ${esc(m.label)}</button>`).join("");
+}
+function renderChat() {
+  const kotak = $("#chat"); const arr = S.chat[S.mode] || [];
+  if (!arr.length) {
+    const sg = S.modes[S.mode]?.saran || [];
+    kotak.innerHTML = `<div class="empty"><h3>${S.modes[S.mode]?.ikon || ""} ${esc(S.modes[S.mode]?.label || "")}</h3><p class="muted" style="margin:6px 0 0">Mulai dengan menulis pesan, atau pilih salah satu contoh.</p><div class="sg">${sg.map((s, i) => `<button type="button" data-i="${i}">${esc(s)}</button>`).join("")}</div></div>`;
+    $$(".sg button", kotak).forEach((b) => (b.onclick = () => kirim(sg[b.dataset.i])));
+    return;
+  }
+  kotak.innerHTML = "";
+  arr.forEach((m, i) => kotak.append(buatPesan(m, i)));
+  if (S.sibuk) kotak.insertAdjacentHTML("beforeend", `<div class="msg ai" id="memuat"><span class="spin"></span> Sedang menyusun jawaban…</div>`);
+  kotak.lastElementChild?.scrollIntoView({ block: "nearest" });
+}
+function buatPesan(m, i) {
+  const d = document.createElement("div");
+  if (m.role === "user") { d.className = "msg user"; d.textContent = m.content; return d; }
+  if (m.galat) { d.className = "msg err"; d.setAttribute("role", "alert"); d.textContent = m.content; return d; }
+  d.className = "msg ai";
+  const u = m.meta?.usage || {};
+  d.innerHTML = `<div class="md">${md(m.content)}</div>
+    <div class="meta"><span>🔢 ${nf(u.input_tokens)} masuk · ${nf(u.output_tokens)} keluar${u.cache_read_input_tokens ? " · " + nf(u.cache_read_input_tokens) + " dari cache" : ""}</span><span>≈ ${rp(m.meta?.biayaIdr)}</span>
+      ${m.meta?.disamarkan ? `<span class="badge" style="background:var(--warn-bg);color:var(--warn-ink)">🛡️ ${m.meta.disamarkan} data pribadi disamarkan</span>` : ""}
+      <span class="acts"><button class="btn sm" data-a="salin">Salin</button><button class="btn sm" data-a="unduh">Unduh</button>
+      <button class="btn sm" data-a="suka" aria-pressed="${m.nilai === "suka"}" aria-label="Suka">👍</button><button class="btn sm" data-a="tidak" aria-pressed="${m.nilai === "tidak"}" aria-label="Tidak suka">👎</button></span></div>`;
+  if (m.nilai) $(`[data-a="${m.nilai}"]`, d).style.background = "var(--soft)";
+  d.onclick = async (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    if (b.dataset.a === "salin") salin(m.content);
+    else if (b.dataset.a === "unduh") unduh("jawaban-humas-" + Date.now() + ".md", m.content, "text/markdown;charset=utf-8");
+    else {
+      const isi = document.createElement("div"); isi.innerHTML = `<label>Catatan (opsional)<textarea id="cat" maxlength="500" style="min-height:70px"></textarea></label>`;
+      const hasil = await dialog({ judul: b.dataset.a === "suka" ? "Jawaban ini membantu" : "Jawaban ini kurang tepat", isi, tombol: [{ id: "batal", label: "Batal" }, { id: "kirim", label: "Kirim umpan balik", kelas: "primary" }],
+        onKlik: async (id) => { if (id !== "kirim") return; const r = await api("simpanUmpanBalik", m.logId, b.dataset.a, $("#cat", isi).value); if (!r.ok) { toast(r.error, "bad"); return false; } } });
+      if (hasil === "kirim") { m.nilai = b.dataset.a; simpanChat(); renderChat(); toast("Terima kasih atas umpan balik."); }
+    }
+  };
+  return d;
+}
+const riwayatKirim = () => (S.chat[S.mode] || []).filter((m) => !m.galat).map((m) => ({ role: m.role, content: m.content }));
+async function kirim(teksLangsung) {
+  if (S.sibuk) return;
+  const input = $("#in"); const pesan = (teksLangsung ?? input.value).trim();
+  if (!pesan) return toast("Tulis pesan terlebih dahulu.", "bad");
+  const mode = S.mode; const riw = riwayatKirim();
+  S.chat[mode] = S.chat[mode] || [];
+  S.chat[mode].push({ role: "user", content: pesan }); input.value = ""; $("#cnt").textContent = "0/8.000";
+  S.sibuk = true; $("#bKirim").disabled = true; $("#bKirim").innerHTML = `<span class="spin"></span> Mengirim`; renderChat();
+  const r = await api("kirimPesan", mode, pesan, riw);
+  S.sibuk = false; $("#bKirim").disabled = false; $("#bKirim").textContent = "Kirim";
+  if (r.ok) {
+    S.chat[mode].push({ role: "assistant", content: r.data.jawaban, logId: r.data.logId, meta: { usage: r.data.usage, biayaIdr: r.data.biayaIdr, disamarkan: r.data.disamarkan } });
+    segarkanStatus(r.data.kuota);
+  } else {
+    S.chat[mode].pop(); // pesan gagal tidak masuk riwayat; kembalikan ke kotak isian
+    input.value = pesan; S.chat[mode].push({ role: "assistant", galat: true, content: r.error });
+    if (r.kode === "KUOTA_HABIS" || r.kode === "API_KEY_KOSONG") segarkanStatus();
+  }
+  simpanChat(); if (S.mode === mode) renderChat();
+  input.focus();
+}
+async function pratinjau() {
+  const pesan = $("#in").value.trim() || "(pesan contoh)";
+  const r = await api("pratinjauPrompt", S.mode, pesan, riwayatKirim());
+  if (!r.ok) return toast(r.error, "bad");
+  const d = r.data; const isi = document.createElement("div");
+  isi.innerHTML = `<p class="small muted" style="margin:0">Model: <b>${esc(d.model)}</b> · perkiraan ${nf(d.perkiraanToken)} token · ${d.disamarkan} data disamarkan. Tidak memanggil AI dan tidak memakai kuota.</p>
+    <h4 style="margin:0">Blok 1: aturan dasar dan pengetahuan</h4><pre class="prm">${esc(d.system[0].text)}</pre>
+    <h4 style="margin:0">Blok 2: instruksi mode</h4><pre class="prm">${esc(d.system[1].text)}</pre>
+    <h4 style="margin:0">Pesan</h4><pre class="prm">${esc(d.messages.map((m) => `[${m.role}]\n${m.content}`).join("\n\n"))}</pre>`;
+  dialog({ judul: "Prompt lengkap yang akan dikirim", isi, lebar: "860px" });
+}
+
+/* ---------- pengetahuan ---------- */
+async function muatPengetahuan() {
+  const r = await api("getPengetahuan"); if (!r.ok) return toast(r.error, "bad");
+  S.docs = r.data;
+  const el = $("#p-pengetahuan");
+  if (!el.dataset.siap) {
+    el.dataset.siap = 1;
+    el.innerHTML = `<header><h2>Pengetahuan RS</h2><button class="btn primary" id="dTambah">+ Tambah dokumen</button></header>
+      <div class="card stack"><div class="row" style="justify-content:space-between"><b>Pengetahuan aktif</b><span class="small" id="mLabel"></span></div><div class="meter" id="meter"><i></i></div>
+      <p class="small muted" style="margin:0">Hanya dokumen aktif yang dikirim ke AI. Batas total 150.000 karakter (± 50.000 token).</p></div>
+      <div class="grid2" style="margin:14px 0"><label>Cari<input type="search" id="fQ" placeholder="Kata kunci judul atau isi"></label>
+        <div class="grid2" style="gap:8px"><label>Kategori<select id="fK"><option value="">Semua</option>${KATEGORI.map((k) => `<option>${k}</option>`).join("")}</select></label>
+        <label>Status<select id="fS"><option value="">Semua</option><option value="1">Aktif</option><option value="0">Nonaktif</option></select></label></div></div>
+      <div class="stack" id="dList"></div>`;
+    ["fQ", "fK", "fS"].forEach((i) => $("#" + i).addEventListener("input", renderDocs));
+    $("#dTambah").onclick = () => formDokumen();
+    $("#dList").onclick = async (e) => {
+      const b = e.target.closest("[data-a]"); if (!b) return; const d = S.docs.find((x) => x.id === b.dataset.id);
+      if (b.dataset.a === "edit") formDokumen(d);
+      if (b.dataset.a === "hapus" && await konfirmasi("Hapus dokumen?", `"${d.judul}" akan dihapus permanen. Untuk sementara, nonaktifkan saja bila dokumen sedang direvisi.`, "Hapus")) {
+        const h = await api("hapusDokumen", d.id); if (!h.ok) return toast(h.error, "bad"); toast("Dokumen dihapus."); muatPengetahuan();
+      }
+    };
+    $("#dList").onchange = async (e) => {
+      const c = e.target.closest("input[data-a=aktif]"); if (!c) return; const d = S.docs.find((x) => x.id === c.dataset.id);
+      const h = await api("simpanDokumen", { ...d, aktif: c.checked });
+      if (!h.ok) { c.checked = !c.checked; return toast(h.error, "bad"); }
+      toast(c.checked ? "Dokumen diaktifkan." : "Dokumen dinonaktifkan."); muatPengetahuan();
+    };
+  }
+  renderDocs();
+}
+function renderDocs() {
+  const aktif = S.docs.filter((d) => d.aktif === true).reduce((n, d) => n + d.isi.length, 0);
+  const pct = Math.min(100, (aktif / BATAS) * 100);
+  const mt = $("#meter"); mt.className = "meter " + (aktif > BATAS ? "r" : aktif > 100000 ? "y" : ""); $("i", mt).style.width = pct + "%";
+  $("#mLabel").textContent = `${nf(aktif)} / ${nf(BATAS)} karakter · ± ${nf(Math.ceil(aktif / 3))} token`;
+  const q = $("#fQ").value.toLowerCase(), k = $("#fK").value, s = $("#fS").value;
+  const f = S.docs.filter((d) => (!k || d.kategori === k) && (!s || (s === "1") === (d.aktif === true)) && (!q || (d.judul + " " + d.isi).toLowerCase().includes(q)));
+  $("#dList").innerHTML = f.length ? f.map((d) => `<article class="card doc"><div><h3>${esc(d.judul)}</h3><span class="badge">${esc(d.kategori)}</span> <span class="small muted">${nf(d.isi.length)} karakter</span></div>
+    <div class="row"><label class="sw"><input type="checkbox" data-a="aktif" data-id="${esc(d.id)}" ${d.aktif === true ? "checked" : ""}>${d.aktif === true ? "Aktif" : "Nonaktif"}</label>
+    <button class="btn sm" data-a="edit" data-id="${esc(d.id)}">Ubah</button><button class="btn sm danger" data-a="hapus" data-id="${esc(d.id)}">Hapus</button></div>
+    <p>${esc(d.isi.slice(0, 160))}${d.isi.length > 160 ? "…" : ""}</p></article>`).join("") : `<div class="empty">Tidak ada dokumen yang cocok. Ubah penyaring atau tambah dokumen baru.</div>`;
+}
+function formDokumen(d) {
+  const isi = document.createElement("div");
+  isi.innerHTML = `<div class="grid2"><label>Kategori<select id="fk">${KATEGORI.map((k) => `<option ${d?.kategori === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+    <label>Judul (1–120 karakter)<input type="text" id="fj" maxlength="120" value="${esc(d?.judul || "")}"></label></div>
+    <label>Isi (1–20.000 karakter)<textarea id="fi" maxlength="20000" style="min-height:220px">${esc(d?.isi || "")}</textarea></label>
+    <div class="row" style="justify-content:space-between"><span class="small muted" id="fc"></span><label class="small" style="font-weight:600">Impor dari berkas .txt / .md<input type="file" id="ff" accept=".txt,.md,text/plain,text/markdown"></label></div>
+    <label class="sw"><input type="checkbox" id="fa" ${d ? (d.aktif === true ? "checked" : "") : "checked"}>Aktif (dikirim ke AI)</label>
+    <p class="small muted" style="margin:0">Tulis fakta yang pasti; yang belum ada ditulis [BELUM ADA]. Jangan menulis data pasien atau API key.</p>`;
+  const hitung = () => ($("#fc", isi).textContent = `${nf($("#fi", isi).value.length)}/20.000 karakter`);
+  $("#fi", isi).addEventListener("input", hitung); hitung();
+  $("#ff", isi).onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; const t = await bacaBerkas(f);
+    if (t.length > 20000) { e.target.value = ""; return toast(`Berkas berisi ${nf(t.length)} karakter; maksimal 20.000.`, "bad"); }
+    $("#fi", isi).value = t; if (!$("#fj", isi).value) $("#fj", isi).value = f.name.replace(/\.(txt|md)$/i, ""); hitung(); toast("Isi berkas dimuat. Klik Simpan untuk menyimpan.");
+  };
+  dialog({ judul: d ? "Ubah dokumen" : "Tambah dokumen", isi, lebar: "760px", tombol: [{ id: "batal", label: "Batal" }, { id: "simpan", label: "Simpan", kelas: "primary" }],
+    onKlik: async (id) => {
+      if (id !== "simpan") return;
+      const r = await api("simpanDokumen", { id: d?.id || "", kategori: $("#fk", isi).value, judul: $("#fj", isi).value, isi: $("#fi", isi).value, aktif: $("#fa", isi).checked });
+      if (!r.ok) { toast(r.error, "bad"); return false; }
+      toast("Dokumen tersimpan."); muatPengetahuan();
+    } });
+}
+
+/* ---------- instruksi mode ---------- */
+async function muatMode() {
+  const r = await api("getModes"); if (!r.ok) return toast(r.error, "bad"); S.modes = r.data;
+  $("#p-mode").innerHTML = `<header><h2>Instruksi mode</h2></header><p class="muted" style="margin-top:0">Atur cara AI bekerja di tiap mode. Instruksi maksimal 4.000 karakter, contoh pertanyaan maksimal 5 (satu per baris).</p>
+    <div class="stack">${Object.values(S.modes).map((m) => `<form class="card stack" data-m="${m.mode}"><h3>${m.ikon} ${esc(m.label)}</h3>
+      <label>Instruksi<textarea name="instruksi" maxlength="4000" style="min-height:150px">${esc(m.instruksi)}</textarea></label>
+      <label>Contoh pertanyaan (satu per baris, maksimal 5, tiap baris 1–200 karakter)<textarea name="saran" style="min-height:96px">${esc(m.saran.join("\n"))}</textarea></label>
+      <div><button class="btn primary" type="submit">Simpan ${esc(m.label)}</button></div></form>`).join("")}</div>`;
+  $$("#p-mode form").forEach((f) => (f.onsubmit = async (e) => {
+    e.preventDefault(); const saran = f.saran.value.split("\n").map((s) => s.trim()).filter(Boolean);
+    const r = await api("simpanMode", f.dataset.m, { instruksi: f.instruksi.value, saran });
+    if (!r.ok) return toast(r.error, "bad"); S.modes[f.dataset.m] = r.data; toast("Mode tersimpan.");
+  }));
+}
+
+/* ---------- data KPI ---------- */
+async function muatKpi() {
+  const r = await api("getKpi"); if (!r.ok) return toast(r.error, "bad"); S.kpi = r.data; renderKpi();
+}
+function renderKpi() {
+  const kol = [["bulan", "Bulan (YYYY-MM)", "text"], ["indikator", "Indikator", "text"], ["target", "Target", "number"], ["realisasi", "Realisasi", "number"], ["satuan", "Satuan", "text"], ["sumber", "Sumber", "text"]];
+  $("#p-kpi").innerHTML = `<header><h2>Data KPI</h2><span class="row"><button class="btn" id="kTambah">+ Tambah baris</button><button class="btn primary" id="kSimpan">Simpan semua</button></span></header>
+    <p class="muted" style="margin-top:0">Dipakai mode Evaluasi KPI. Maksimal 100 baris. Perubahan baru tersimpan setelah klik Simpan semua.</p>
+    <div class="scroll"><table class="tbl"><thead><tr>${kol.map((k) => `<th>${k[1]}</th>`).join("")}<th><span class="sr-only" style="position:absolute;left:-9999px">Hapus</span></th></tr></thead>
+    <tbody>${S.kpi.map((row, i) => `<tr>${kol.map(([k, , t]) => `<td><input type="${t}" ${t === "number" ? 'step="any"' : ""} data-i="${i}" data-k="${k}" value="${esc(row[k])}" aria-label="${k} baris ${i + 1}" style="min-width:${k === "indikator" ? 220 : 96}px"></td>`).join("")}<td><button class="btn sm danger" data-del="${i}" aria-label="Hapus baris ${i + 1}">Hapus</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Belum ada data. Klik Tambah baris.</td></tr>`}</tbody></table></div>`;
+  $("#p-kpi").oninput = (e) => { const t = e.target; if (t.dataset.k) S.kpi[t.dataset.i][t.dataset.k] = t.value; };
+  $("#p-kpi").onclick = (e) => { const b = e.target.closest("[data-del]"); if (b) { S.kpi.splice(+b.dataset.del, 1); renderKpi(); } };
+  $("#kTambah").onclick = () => { if (S.kpi.length >= 100) return toast("Maksimal 100 baris.", "bad"); S.kpi.push({ bulan: new Date().toISOString().slice(0, 7), indikator: "", target: 0, realisasi: 0, satuan: "", sumber: "" }); renderKpi(); };
+  $("#kSimpan").onclick = async () => { const r = await api("simpanKpi", S.kpi); if (!r.ok) return toast(r.error, "bad"); S.kpi = r.data; renderKpi(); toast("Data KPI tersimpan."); };
+}
+
+/* ---------- evaluasi ---------- */
+async function muatEvaluasi() {
+  const r = await api("getLog", 500); if (!r.ok) return toast(r.error, "bad");
+  const { ringkasan: s, item } = r.data; S.log = item;
+  const mx = Math.max(1, ...Object.values(s.perMode));
+  $("#p-evaluasi").innerHTML = `<header><h2>Evaluasi pemakaian</h2><button class="btn" id="eCsv" ${item.length ? "" : "disabled"}>Unduh CSV</button></header>
+    <div class="kpis"><div class="card"><span class="muted small">Total percakapan</span><b>${nf(s.total)}</b></div>
+      <div class="card"><span class="muted small">Kepuasan</span><b>${s.kepuasanPersen === null ? "—" : s.kepuasanPersen + "%"}</b><span class="small muted">👍 ${s.suka} · 👎 ${s.tidak}</span></div>
+      <div class="card"><span class="muted small">Total biaya</span><b>${rp(s.totalBiayaIdr)}</b><span class="small muted">$${s.totalBiayaUsd}</span></div>
+      <div class="card"><span class="muted small">Rata-rata per tanya</span><b>$${s.rataBiayaUsd}</b></div>
+      <div class="card"><span class="muted small">Token masuk / keluar</span><b>${nf(s.totalTokenMasuk)}</b><span class="small muted">keluar ${nf(s.totalTokenKeluar)}</span></div></div>
+    <div class="card" style="margin:14px 0"><h3 style="margin-bottom:6px">Jumlah per mode</h3>${Object.entries(s.perMode).map(([k, n]) => `<div class="bar"><span>${esc(S.modes[k]?.label || k)}</span><i style="width:${(n / mx) * 100}%"></i><b>${n}</b></div>`).join("")}</div>
+    <h3 style="margin:0 0 8px">Percakapan terbaru</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Waktu</th><th>Mode</th><th>Pesan</th><th>Token</th><th>Biaya (USD)</th><th>Umpan balik</th></tr></thead><tbody>
+    ${item.map((x, i) => `<tr class="klik" tabindex="0" data-i="${i}"><td>${esc(new Date(x.waktu).toLocaleString("id-ID"))}</td><td>${esc(S.modes[x.mode]?.label || x.mode)}</td><td>${esc(x.pesan.slice(0, 80))}${x.pesan.length > 80 ? "…" : ""}</td><td>${nf(x.token_masuk)}/${nf(x.token_keluar)}</td><td>${x.biaya_usd}</td><td>${x.umpan_balik === "suka" ? "👍" : x.umpan_balik === "tidak" ? "👎" : "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Belum ada percakapan tercatat.</td></tr>`}</tbody></table></div>`;
+  const detail = (tr) => { const x = S.log[tr.dataset.i]; if (!x) return; const isi = document.createElement("div");
+    isi.innerHTML = `<p class="small muted" style="margin:0">${esc(x.id)} · ${esc(x.stop_reason)}${x.catatan ? " · Catatan: " + esc(x.catatan) : ""}</p><h4 style="margin:0">Pesan</h4><pre class="prm">${esc(x.pesan)}</pre><h4 style="margin:0">Jawaban</h4><div class="md card">${md(x.jawaban)}</div>`;
+    dialog({ judul: "Detail percakapan", isi, lebar: "820px" }); };
+  $("#p-evaluasi tbody").onclick = (e) => { const tr = e.target.closest("tr[data-i]"); if (tr) detail(tr); };
+  $("#p-evaluasi tbody").onkeydown = (e) => { if (e.key === "Enter") { const tr = e.target.closest("tr[data-i]"); if (tr) detail(tr); } };
+  $("#eCsv").onclick = () => {
+    const kol = ["waktu", "mode", "pesan", "jawaban", "token_masuk", "token_keluar", "biaya_usd", "umpan_balik", "catatan"]; const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    unduh("log-asisten-humas.csv", "\ufeff" + [kol.map(q).join(","), ...item.map((x) => kol.map((k) => q(x[k])).join(","))].join("\r\n"), "text/csv;charset=utf-8");
+  };
+}
+
+/* ---------- pengaturan ---------- */
+async function muatPengaturan() {
+  const r = await api("getKonfigurasi"); if (!r.ok) return toast(r.error, "bad"); const c = (S.config = r.data);
+  const opt = (v, arr) => arr.map((a) => `<option ${a === v ? "selected" : ""}>${a}</option>`).join("");
+  $("#p-pengaturan").innerHTML = `<header><h2>Pengaturan</h2></header>
+    <form class="card stack" id="fCfg"><div class="grid2"><label>Nama RS<input type="text" name="nama_rs" maxlength="100" value="${esc(c.nama_rs)}"></label><label>Kota<input type="text" name="kota" maxlength="100" value="${esc(c.kota)}"></label></div>
+      <label>Gaya bahasa<textarea name="gaya_bahasa" maxlength="500" style="min-height:70px">${esc(c.gaya_bahasa)}</textarea></label>
+      <div class="grid2"><label>Model Gemini<input type="text" name="model" list="mdl" value="${esc(c.model)}"><datalist id="mdl"><option value="gemini-3.5-flash"><option value="gemini-3.5-flash-lite"><option value="gemini-2.5-flash"><option value="gemini-2.5-pro"></datalist></label>
+        <label>Effort<select name="effort">${opt(c.effort, ["low", "medium", "high"])}</select></label>
+        <label>Mode berpikir (thinking)<select name="thinking"><option value="false" ${c.thinking ? "" : "selected"}>Nonaktif (lebih cepat dan murah)</option><option value="true" ${c.thinking ? "selected" : ""}>Aktif</option></select></label>
+        <label>Batas token jawaban (1.000–16.000)<input type="number" name="max_tokens" min="1000" max="16000" value="${c.max_tokens}"></label>
+        <label>Kuota harian (1–1.000 pertanyaan)<input type="number" name="batas_harian" min="1" max="1000" value="${c.batas_harian}"></label>
+        <label>Kurs USD ke Rupiah<input type="number" name="kurs_idr" min="1000" max="100000" step="any" value="${c.kurs_idr}"></label></div>
+      <div><button class="btn primary" type="submit">Simpan pengaturan</button></div></form>
+    <div class="card stack" style="margin-top:14px"><h3>Ekspor dan impor</h3><p class="muted small" style="margin:0">Satu berkas berisi pengetahuan, instruksi mode, data KPI, dan pengaturan. Tanpa log dan tanpa API key. Impor mengganti data yang ada.</p>
+      <div class="row"><button class="btn" id="bEks">Ekspor data</button><label class="btn" style="cursor:pointer;font-weight:600">Impor data<input type="file" id="fImp" accept="application/json,.json" class="hidden"></label></div></div>`;
+  $("#fCfg").onsubmit = async (e) => {
+    e.preventDefault(); const f = e.target; const patch = {};
+    for (const k of ["nama_rs", "kota", "gaya_bahasa", "model", "effort"]) patch[k] = f[k].value;
+    patch.thinking = f.thinking.value === "true"; patch.max_tokens = f.max_tokens.value; patch.batas_harian = f.batas_harian.value; patch.kurs_idr = f.kurs_idr.value;
+    const r = await api("simpanKonfigurasi", patch); if (!r.ok) return toast(r.error, "bad");
+    toast("Pengaturan tersimpan."); segarkanStatus();
+  };
+  $("#bEks").onclick = async () => { const r = await api("eksporData"); if (!r.ok) return toast(r.error, "bad"); unduh(`asisten-humas-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(r.data, null, 2), "application/json"); };
+  $("#fImp").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; e.target.value = "";
+    let data; try { data = JSON.parse(await bacaBerkas(f)); } catch { return toast("Berkas bukan JSON yang valid.", "bad"); }
+    if (!(await konfirmasi("Impor data?", "Pengetahuan, KPI, instruksi mode, dan pengaturan saat ini akan diganti isi berkas.", "Impor"))) return;
+    const r = await api("imporData", data); if (!r.ok) return toast(r.error, "bad");
+    toast(`Impor berhasil: ${r.data.jumlah.pengetahuan} dokumen, ${r.data.jumlah.kpi} baris KPI.`); S.modes = {}; muatPengaturan(); segarkanStatus();
+  };
+}
+
+/* ---------- mulai ---------- */
+(async function mulai() {
+  bangunNav();
+  const c = await fetch("/api/cekSandi", { method: "POST", headers: { "content-type": "application/json", "x-app-password": sandi }, body: "{}" }).then((x) => x.json()).catch(() => null);
+  if (c?.data?.perluSandi && !c.data.valid) await masuk();
+  await segarkanStatus();
+  const awal = location.hash.slice(1); bukaHalaman(HALAMAN.some((h) => h[0] === awal) ? awal : "asisten", true);
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (HALAMAN.some((x) => x[0] === h)) bukaHalaman(h, true); });
+})();
+</script>
+</body>
+</html>
