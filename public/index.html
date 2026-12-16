@@ -4,7 +4,7 @@
 <h1 id="nama">Asisten Humas RS</h1><div id="info"></div><nav id="nav"></nav><main id="m"></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let pw=sessionStorage.pw||prompt("Kata sandi aplikasi")||"",mode="tanya",riw={};
+let pw=sessionStorage.pw||prompt("Kata sandi aplikasi 123 ya guys")||"",mode="tanya",riw={};
 async function api(fn,...args){
  let r;try{r=await(await fetch("/api",{method:"POST",headers:{"x-app-password":encodeURIComponent(pw)},body:JSON.stringify({fn,args})})).json()}catch(e){r={ok:false,error:"Aplikasi tidak merespons: "+e.message}}
  if(!r.ok){if(r.kode=="AKSES")delete sessionStorage.pw;alert(r.error);throw Error(r.error)}sessionStorage.pw=pw;return r.data}
