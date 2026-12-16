@@ -1,0 +1,53 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asisten Humas RS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>:root{--a:#0f6e58}body{font:15px/1.55 system-ui,sans-serif;max-width:900px;margin:auto;padding:12px;color:#17302a;background:#f7faf9}h1{font-size:1.3rem;color:var(--a)}button,input,select,textarea{font:inherit;padding:7px 10px;margin:3px;border:1px solid #b7ccc5;border-radius:6px}button{background:var(--a);color:#fff;cursor:pointer}button:disabled{opacity:.5}textarea{width:96%}.c{background:#fff;border:1px solid #d5e3de;border-radius:8px;padding:10px;margin:8px 0;overflow:auto}.w{background:#fff4d6;padding:8px;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px;vertical-align:top}pre{white-space:pre-wrap}</style>
+<h1 id="nama">Asisten Humas RS</h1><div id="info"></div><nav id="nav"></nav><main id="m"></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pw=sessionStorage.pw||prompt("Kata sandi aplikasi")||"",mode="tanya",riw={};
+async function api(fn,...args){
+ let r;try{r=await(await fetch("/api",{method:"POST",headers:{"x-app-password":encodeURIComponent(pw)},body:JSON.stringify({fn,args})})).json()}catch(e){r={ok:false,error:"Aplikasi tidak merespons: "+e.message}}
+ if(!r.ok){if(r.kode=="AKSES")delete sessionStorage.pw;alert(r.error);throw Error(r.error)}sessionStorage.pw=pw;return r.data}
+function unduh(n,t){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
+function el(h,p=$("#m")){const d=document.createElement("div");d.className="c";d.innerHTML=h;p.append(d);return d}
+const btn=(d,s,f)=>d.querySelector(s).onclick=f;
+async function info(){const i=await api("infoAplikasi");$("#nama").textContent="Asisten Humas "+i.namaRs;$("#info").textContent=`API key: ${i.apiKeyTerpasang?"terpasang":"belum"} | sisa kuota: ${Math.max(0,i.kuota.batas-i.kuota.terpakai)}`}
+const P={
+async Asisten(){const M=await api("getModes");
+ el(`<p class="w">Dilarang menulis identitas pasien. Semua draf publik wajib disetujui atasan sebelum terbit.</p>`);
+ const top=el(Object.entries(M).map(([k,v])=>`<button data-k="${k}">${v.ikon} ${v.label}</button>`).join(""));
+ const chat=el(""),f=el(`<textarea rows="4" placeholder="Tulis pertanyaan"></textarea><button id="k">Kirim</button><button id="p">Lihat prompt</button>`),t=f.querySelector("textarea"),k=f.querySelector("#k");
+ function jawab(j,d){const c=el(DOMPurify.sanitize(marked.parse(j))+(d?`<small>Token ${d.usage.input_tokens+d.usage.cache_read_input_tokens} masuk, ${d.usage.output_tokens} keluar. Biaya Rp${d.biayaIdr}</small>${d.disamarkan?`<p class="w">${d.disamarkan} data pribadi disamarkan.</p>`:""}<br><button class="s">Salin</button><button class="u">Unduh</button><button class="y">👍</button><button class="n">👎</button>`:""),chat);
+  if(d){btn(c,".s",()=>navigator.clipboard.writeText(j));btn(c,".u",()=>unduh("jawaban.md",j));for(const [s,v] of [[".y","suka"],[".n","tidak"]])btn(c,s,async()=>{await api("simpanUmpanBalik",d.logId,v,prompt("Catatan (opsional)")||"");alert("Umpan balik tersimpan")})}}
+ function tampil(){chat.innerHTML="";const h=riw[mode]||=[];el(`<b>Mode: ${M[mode].label}</b>`,chat);h.forEach(x=>x.role=="user"?el("<b>Anda:</b> "+esc(x.content),chat):jawab(x.content,x.d));
+  if(!h.length)M[mode].saran.forEach(s=>{const b=el(`<button>${esc(s)}</button>`,chat);b.onclick=()=>{t.value=s;k.click()}})}
+ top.querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.k;tampil()});
+ const hist=()=>(riw[mode]||[]).map(({role,content})=>({role,content}));
+ k.onclick=async()=>{const q=t.value,m=mode;k.disabled=true;k.textContent="Memuat…";try{const d=await api("kirimPesan",m,q,hist());riw[m].push({role:"user",content:q},{role:"assistant",content:d.jawaban,d});t.value="";tampil();info()}finally{k.disabled=false;k.textContent="Kirim"}};
+ btn(f,"#p",async()=>{const x=await api("pratinjauPrompt",mode,t.value,hist());el(`<pre>${esc(JSON.stringify(x,null,2))}</pre>`,chat)});tampil()},
+async Pengetahuan(){const L=await api("getPengetahuan"),K="Profil,Strategi,Brand,Stakeholder,SOP,Krisis,Etika,Media,Lainnya".split(","),o=a=>a.map(x=>`<option>${x}</option>`).join("");
+ const n=L.filter(x=>x.aktif).reduce((a,x)=>a+x.isi.length,0);el(`<meter max="150000" high="100000" optimum="0" value="${n}"></meter> ${n} / 150.000 karakter`);
+ const s=el(`<select id="fk"><option value="">Semua kategori</option>${o(K)}</select><select id="fs"><option value="">Semua status</option><option value="true">Aktif</option><option value="false">Nonaktif</option></select><input id="fq" placeholder="Kata kunci">`),list=el(""),
+ f=el(`<select id="k">${o(K)}</select><input id="j" placeholder="Judul"><label><input type="checkbox" id="a" checked> aktif</label><textarea id="i" rows="6"></textarea><input type="file" id="f" accept=".txt,.md"><button id="s">Simpan</button>`),g=i=>f.querySelector("#"+i);let id="";
+ const draw=()=>{list.innerHTML="";const v=i=>s.querySelector("#"+i).value;L.filter(x=>(!v("fk")||x.kategori==v("fk"))&&(!v("fs")||String(x.aktif)==v("fs"))&&(x.judul+x.isi).toLowerCase().includes(v("fq").toLowerCase())).forEach(x=>{const c=el(`[${x.kategori}] <b>${esc(x.judul)}</b> (${x.aktif?"aktif":"nonaktif"}) <button class="e">Ubah</button><button class="t">${x.aktif?"Nonaktifkan":"Aktifkan"}</button><button class="h">Hapus</button>`,list);
+  btn(c,".e",()=>{id=x.id;g("k").value=x.kategori;g("j").value=x.judul;g("i").value=x.isi;g("a").checked=x.aktif;f.scrollIntoView()});btn(c,".t",async()=>{await api("simpanDokumen",{...x,aktif:!x.aktif});buka("Pengetahuan")});btn(c,".h",async()=>{if(confirm("Hapus dokumen ini?")){await api("hapusDokumen",x.id);buka("Pengetahuan")}})})};
+ s.oninput=draw;draw();g("f").onchange=async e=>{const t=await e.target.files[0].text();t.length>20000?alert("Maksimal 20.000 karakter"):g("i").value=t};
+ btn(f,"#s",async()=>{await api("simpanDokumen",{id,kategori:g("k").value,judul:g("j").value,isi:g("i").value,aktif:g("a").checked});buka("Pengetahuan")})},
+async "Instruksi Mode"(){const M=await api("getModes");for(const [k,m] of Object.entries(M)){const c=el(`<b>${m.label}</b><textarea class="i" rows="3">${esc(m.instruksi)}</textarea>Contoh pertanyaan (satu per baris)<textarea class="s" rows="3">${esc(m.saran.join("\n"))}</textarea><button>Simpan</button>`);btn(c,"button",async()=>{await api("simpanMode",k,{instruksi:c.querySelector(".i").value,saran:c.querySelector(".s").value.split("\n").filter(x=>x.trim())});alert("Tersimpan")})}},
+async "Data KPI"(){const h=["bulan","indikator","target","realisasi","satuan","sumber"],c=el(`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></table><button id="t">Tambah baris</button><button id="s">Simpan</button>`),T=c.querySelector("table");
+ const row=r=>{const tr=T.insertRow();h.forEach(k=>tr.insertCell().innerHTML=`<input size="${k=="indikator"?18:7}" value="${esc(r[k])}">`);const b=document.createElement("button");b.textContent="Hapus";b.onclick=()=>tr.remove();tr.insertCell().append(b)};(await api("getKpi")).forEach(row);btn(c,"#t",()=>row({}));
+ btn(c,"#s",async()=>{await api("simpanKpi",[...T.rows].slice(1).map(tr=>Object.fromEntries([...tr.querySelectorAll("input")].map((i,n)=>[h[n],n==2||n==3?(i.value.trim()?Number(i.value):null):i.value]))));alert("Tersimpan")})},
+async Evaluasi(){const d=await api("getLog",500),cols="waktu,mode,pesan,jawaban,token_masuk,token_keluar,biaya_usd,umpan_balik,catatan".split(",");
+ const c=el(`<table>${Object.entries(d.ringkasan).map(([k,v])=>`<tr><th>${k}</th><td>${esc(typeof v=="object"&&v?JSON.stringify(v):v??"-")}</td></tr>`).join("")}</table><button>Unduh CSV</button>`);
+ btn(c,"button",()=>unduh("log.csv","\ufeff"+[cols,...d.item.map(x=>cols.map(k=>x[k]))].map(r=>r.map(v=>`"${String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`).join(",")).join("\r\n")));
+ el(`<table><tr>${cols.map(k=>`<th>${k}</th>`).join("")}</tr>${d.item.map(x=>`<tr>${cols.map(k=>`<td>${esc(String(x[k]).slice(0,120))}</td>`).join("")}</tr>`).join("")}</table>`)},
+async Pengaturan(){const C=await api("getKonfigurasi"),opt={model:["gemini-3.5-flash-lite","gemini-3.5-flash"],effort:["low","medium","high"],thinking:[false,true]};
+ const c=el(Object.entries(C).map(([k,v])=>`<p>${k}<br>${opt[k]?`<select id="${k}">${opt[k].map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select>`:`<input id="${k}" value="${esc(v)}">`}</p>`).join("")+`<button id="s">Simpan</button><button id="x">Ekspor</button> Impor: <input type="file" id="m" accept=".json">`);
+ btn(c,"#s",async()=>{const p={};for(const k in C){const v=c.querySelector("#"+k).value;p[k]=typeof C[k]=="number"?Number(v):typeof C[k]=="boolean"?v=="true":v}await api("simpanKonfigurasi",p);info();alert("Tersimpan")});
+ btn(c,"#x",async()=>unduh("humas-data.json",JSON.stringify(await api("eksporData"))));
+ c.querySelector("#m").onchange=async e=>{if(confirm("Ganti semua data dengan isi berkas?")){await api("imporData",JSON.parse(await e.target.files[0].text()));buka("Pengaturan");info()}}}
+};
+function buka(n){$("#m").innerHTML="";P[n]()}
+Object.keys(P).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>buka(n);$("#nav").append(b)});
+info().then(()=>buka("Asisten"));
+</script></html>
