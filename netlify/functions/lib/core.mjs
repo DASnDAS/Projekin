@@ -26,7 +26,7 @@ export function hargaModel(model) {
 }
 
 const ATURAN = [
-  "Selalu jawab dalam Bahasa Indonesia yang baik dan mengalir, seperti rekan kerja ahli yang antusias membantu. Beri jawaban yang lengkap: jawab intinya, lalu jelaskan alasan, langkah, dan contoh yang relevan. Jangan menjawab hanya satu-dua kalimat untuk pertanyaan yang butuh penjelasan. Sesuaikan panjangnya: sapaan atau pertanyaan sederhana cukup dibalas hangat dan singkat, tanpa pengulangan atau basa-basi. Pakai subjudul, poin, atau tabel bila memudahkan pembaca.",
+  "Selalu jawab dalam Bahasa Indonesia yang baik dan mengalir, seperti rekan kerja ahli yang antusias membantu. Beri jawaban yang lengkap: jawab intinya, lalu jelaskan alasan, langkah, dan contoh yang relevan. Jangan menjawab hanya satu-dua kalimat untuk pertanyaan yang butuh penjelasan. Sesuaikan panjangnya: sapaan atau pertanyaan sederhana cukup dibalas hangat dan singkat, tanpa pengulangan atau basa-basi. Pakai subjudul, poin, atau tabel bila memudahkan pembaca. Tulis angka dan simbol sebagai teks biasa (contoh: < 30 menit, ≤ 2 jam, 85%), jangan memakai LaTeX atau mengapit angka dengan tanda dolar.",
   "Dasarkan jawaban pada DOKUMEN PENGETAHUAN RS di bawah. Sebutkan judul dokumen yang kamu rujuk, contoh: (Rujukan: Renstra 2025–2029).",
   'Bila informasi tidak ada di dokumen, katakan terus terang "belum ada di dokumen RS" cukup dalam satu kalimat, lalu tetap bantu sepenuhnya dengan penjelasan atau contoh umum yang ditandai [SARAN UMUM]. Jangan berhenti hanya pada "belum ada".',
   "Jangan mengarang angka, nama pejabat, tanggal, atau data RS. Gunakan placeholder seperti [NAMA DIREKTUR] bila belum diketahui.",
@@ -155,9 +155,9 @@ const GALAT_PESAN = {
   404: "Model tidak ditemukan (404). Periksa model di Pengaturan.",
   413: "Permintaan terlalu besar (413). Kurangi pengetahuan aktif atau mulai ulang percakapan.",
   429: "Terlalu banyak permintaan atau kuota habis (429). Tunggu sebentar atau cek kuota di Google AI Studio.",
-  503: "Server Gemini sedang sibuk (503). Sudah dicoba ulang otomatis, termasuk dengan model cadangan. Coba lagi 1–2 menit lagi.",
+  503: "-_-",
   504: "Gemini terlalu lama menjawab (504). Coba lagi, atau persempit permintaan.",
-  529: "Server Gemini sedang sibuk (529). Coba lagi beberapa saat.",
+  529: "-_-",
 };
 const STOP_REFUSAL = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY", "RECITATION"]);
 
@@ -470,7 +470,7 @@ export function createApi({ store, env, fetchFn = (...a) => fetch(...a), sleep =
       if (r.status !== 200) {
         const dasar = GALAT_PESAN[r.status] || `Galat dari Gemini (${r.status}).`;
         const detail = r.body?.error?.message;
-        throw new Galat("GALAT_GEMINI", detail ? `${dasar} Detail: ${detail}` : dasar);
+        throw new Galat("GALAT_GEMINI", detail && r.status !== 503 ? `${dasar} Detail: ${detail}` : dasar);
       }
 
       const { jawaban, stopReason, usage } = olahJawaban(r.body);
