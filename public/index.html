@@ -10,15 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f1f4f9; --surface:#ffffff; --surface2:#f6f8fb; --ink:#1f2433; --muted:#6a7488; --line:#e3e8f0;
-  --brand:#625afa; --brand-d:#4b43d6; --brand-ink:#ffffff; --soft:#ebe9ff; --accent:#f5a524; --band:#625afa; --side:#1d2230;
-  --warn-bg:#fff3d1; --warn-ink:#6e4500; --bad:#c0352b; --bad-bg:#fde8e6; --ok:#1d7a4f; --ok-bg:#def3e7;
+  --bg:#f1f4f9; --surface:#ffffff; --surface2:#f6f8fb; --ink:#000000; --muted:#6a7488; --line:#e3e8f0;
+  --brand:#51abc2; --brand-d:#4b43d6; --brand-ink:#ffffff; --soft:#ebe9ff; --accent:#f5a524; --band:#225663; --side:#153740;
+  --warn-bg:#fff3d1; --warn-ink:#000000; --bad:#ffffff; --bad-bg:#ffffff; --ok:#1d7a4f; --ok-bg:#def3e7;
   --r:8px; --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --head:"Sora","Source Sans 3",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#101424; --surface:#1a1f33; --surface2:#20263d; --ink:#e7eaf6; --muted:#98a1ba; --line:#2b3250;
   --brand:#8e88ff; --brand-d:#aaa5ff; --brand-ink:#12102f; --soft:#2a2a5a; --band:#3b3592; --side:#141828;
-  --warn-bg:#3b2d0a; --warn-ink:#f6d98a; --bad:#ff8a80; --bad-bg:#3d1a17; --ok:#6fd6a2; --ok-bg:#143325;
+  --warn-bg:#3b2d0a; --warn-ink:#f6d98a; --bad:#101424; --bad-bg:#101424; --ok:#6fd6a2; --ok-bg:#143325;
 }}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -285,7 +285,15 @@ function dialog({ judul, isi, tombol = [{ id: "tutup", label: "Tutup" }], onKlik
 }
 const konfirmasi = async (judul, teks, label = "Ya, lanjutkan") =>
   (await dialog({ judul, isi: `<p style="margin:0">${esc(teks)}</p>`, tombol: [{ id: "batal", label: "Batal" }, { id: "ya", label, kelas: "danger" }] })) === "ya";
+const SIMBOL = { le: "≤", leq: "≤", ge: "≥", geq: "≥", lt: "<", gt: ">", ne: "≠", neq: "≠", approx: "≈", times: "×", div: "÷", pm: "±", cdot: "·", to: "→", rightarrow: "→" };
+const rapikanRumus = (t) => String(t ?? "").replace(/(\$\$?)(?!\s)([^$|\n]{1,120}?)(?<!\s)\1/g, (asli, _, x) =>
+  !/\\|[<>=≤≥]|^\d[\d.,]*%?$/.test(x) ? asli : x
+    .replace(/\\text\s*\{([^}]*)\}/g, "$1")
+    .replace(/\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/g, "$1/$2")
+    .replace(/\\([a-zA-Z]+)/g, (m, k) => SIMBOL[k] || m)
+    .replace(/\\%/g, "%"));
 function md(t) {
+  t = rapikanRumus(t);
   if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(t, { breaks: true, gfm: true }));
   return `<pre style="white-space:pre-wrap">${esc(t)}</pre>`;
 }
